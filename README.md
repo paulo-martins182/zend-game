@@ -1,50 +1,49 @@
-# Welcome to your Expo app 👋
+# DS Forge AI ⚔️
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Domine novas habilidades com uma experiência de aprendizado adaptativa, gamificada e guiada por IA.**
 
-## Get started
+DS Forge AI é uma plataforma de aprendizado gamificada que utiliza Inteligência Artificial para criar trilhas de conhecimento personalizadas, desafios diários e uma progressão épica.
 
-1. Install dependencies
+<div align="center">
+  <img src="assets/images/screenshot-welcome.png" width="300" alt="Welcome Screen" />
+  <img src="assets/images/screenshot-camp.png" width="300" alt="Camp Screen" />
+</div>
 
+## ✨ Funcionalidades
+
+- **Forja de Trilhas (IA)**: Gere cursos completos sobre qualquer tema apenas descrevendo seu objetivo.
+- **Daily Bounties**: Desafios diários que se adaptam ao seu progresso real.
+- **Sistema de Progressão**: Evolua de um Recruta da Forja até se tornar um Mestre, ganhando XP e Cristais.
+- **Interface Cyber-Gamified**: Uma experiência visual imersiva e responsiva.
+
+## 🚀 Como Iniciar
+
+1. **Instale as dependências**:
    ```bash
    npm install
    ```
 
-2. Start the app
+2. **Configure o ambiente**:
+   Crie um arquivo `.env` com suas chaves do Clerk e OpenAI:
+   ```env
+   EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=your_key
+   OPENAI_API_KEY=your_key
+   ```
 
+3. **Inicie o App**:
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+## 🛠️ Tech Stack
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Framework**: [Expo](https://expo.dev/) (React Native)
+- **Roteamento**: [Expo Router](https://docs.expo.dev/router/introduction/)
+- **Autenticação**: [Clerk](https://clerk.com/)
+- **Banco de Dados**: [Drizzle ORM](https://orm.drizzle.team/) + Neon (PostgreSQL)
+- **Animações**: [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated/)
+- **IA**: OpenAI API
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Feito com ❤️ pela equipe da **DS Forge**.
