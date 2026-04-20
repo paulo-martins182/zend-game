@@ -10,7 +10,7 @@ export default function AuthLayout() {
   }
 
   if (isSignedIn) {
-    return <Redirect href="/dashboard" />;
+    return <Redirect href="/camp" />;
   }
 
   return <Stack screenOptions={{ headerShown: false }} />;

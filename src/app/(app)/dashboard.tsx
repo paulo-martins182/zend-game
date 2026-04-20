@@ -1,1 +1,5 @@
-export { PanelScreen as default } from "@/features/auth";
+import { Redirect } from "expo-router";
+
+export default function DashboardRedirect() {
+  return <Redirect href="/camp" />;
+}

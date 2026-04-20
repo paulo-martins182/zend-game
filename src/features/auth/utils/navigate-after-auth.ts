@@ -15,10 +15,10 @@ export function navigateAfterAuth(router: Router) {
       console.log("Clerk session task pendente:", session.currentTask.key);
     }
 
-    const destination = decorateUrl("/dashboard");
+    const destination = decorateUrl("/camp");
 
     if (destination.startsWith("http")) {
-      router.replace("/dashboard");
+      router.replace("/camp");
       return;
     }
 

@@ -11,14 +11,14 @@ export function PanelScreen() {
 
   return (
     <AuthShell
-      eyebrow="AREA AUTENTICADA"
-      subtitle="Sua sessao Clerk esta ativa. Este painel pode evoluir para onboarding, perfil e progresso."
-      title="Painel do usuario"
+      eyebrow="PROFILE"
+      subtitle="Gerencie sua conta autenticada e acompanhe os dados basicos do usuario conectado."
+      title="Your profile"
       footer={
         <View style={styles.footerBlock}>
-          <Text style={styles.footerText}>Deseja voltar para a tela inicial?</Text>
+          <Text style={styles.footerText}>Need the welcome screen again?</Text>
           <Link href="/" style={styles.footerLink}>
-            Abrir tela inicial
+            Open welcome
           </Link>
         </View>
       }

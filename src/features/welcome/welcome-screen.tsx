@@ -102,7 +102,7 @@ export function WelcomeScreen() {
               return;
             }
 
-            router.push(isSignedIn ? "/dashboard" : "/sign-in");
+            router.push(isSignedIn ? "/camp" : "/sign-in");
           }}
           style={({ pressed }) => [styles.primaryButton, pressed && styles.primaryButtonPressed]}
         >
