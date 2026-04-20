@@ -5,8 +5,8 @@
 DS Forge AI é uma plataforma de aprendizado gamificada que utiliza Inteligência Artificial para criar trilhas de conhecimento personalizadas, desafios diários e uma progressão épica.
 
 <div align="center">
-  <img src="assets/images/screenshot-welcome.png" width="300" alt="Welcome Screen" />
-  <img src="assets/images/screenshot-camp.png" width="300" alt="Camp Screen" />
+  <img src="assets/bg-1.png" width="300" alt="Welcome Screen" />
+  <img src="assets/bg-2.png" width="300" alt="Camp Screen" />
 </div>
 
 ## ✨ Funcionalidades
