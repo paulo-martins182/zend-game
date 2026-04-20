@@ -22,6 +22,34 @@
       "when": 1776694380994,
       "tag": "0002_tiny_the_stranger",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1776701744014,
+      "tag": "0003_steady_quentin_quire",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1776703081699,
+      "tag": "0004_public_misty_knight",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1776703521013,
+      "tag": "0005_sparkling_baron_strucker",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1776705481473,
+      "tag": "0006_fair_eternals",
+      "breakpoints": true
     }
   ]
 }

@@ -110,6 +110,18 @@ export default function AppLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="courses"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="forge-course"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

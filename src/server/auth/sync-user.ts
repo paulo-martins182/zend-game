@@ -17,7 +17,20 @@ export async function syncUserWithDatabase(input: SyncUserPayload) {
       phoneVerified: input.phoneVerified,
       lastSignInAt: input.lastSignInAt ? new Date(input.lastSignInAt) : null,
     })
-    .onConflictDoNothing({
+    .onConflictDoUpdate({
       target: usersTable.clerkId,
+      set: {
+        email: input.email,
+        username: input.username,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        fullName: input.fullName,
+        imageUrl: input.imageUrl,
+        phoneNumber: input.phoneNumber,
+        emailVerified: input.emailVerified,
+        phoneVerified: input.phoneVerified,
+        lastSignInAt: input.lastSignInAt ? new Date(input.lastSignInAt) : null,
+        updatedAt: new Date(),
+      },
     });
 }

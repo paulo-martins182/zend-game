@@ -8,6 +8,7 @@ const shieldIcon = require("../../../../assets/images/shield.png");
 
 type PlayerCardProps = {
   avatar: number | string;
+  bonusXp: number;
   handle: string;
   level: number;
   levelTitle: string;
@@ -20,6 +21,7 @@ type PlayerCardProps = {
 
 export function PlayerCard({
   avatar,
+  bonusXp,
   handle,
   level,
   levelTitle,
@@ -66,7 +68,7 @@ export function PlayerCard({
 
       <View style={styles.statsRow}>
         <PlayerStatChip icon={fireIcon} label="Sequencia" value={`${streakDays} dias`} />
-        <PlayerStatChip icon={crystalIcon} label="XP bonus" value="+120" />
+        <PlayerStatChip icon={crystalIcon} label="XP bonus" value={`+${bonusXp}`} />
         <PlayerStatChip icon={shieldIcon} label="Classe" value={rankLabel} />
       </View>
     </View>

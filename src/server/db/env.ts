@@ -11,3 +11,11 @@ export function getDatabaseUrl() {
 
   return databaseUrl;
 }
+
+export function getOpenAIApiKey() {
+  return process.env.OPENAI_API_KEY ?? null;
+}
+
+export function getOpenAIModel() {
+  return process.env.OPENAI_MODEL ?? "gpt-5-mini";
+}

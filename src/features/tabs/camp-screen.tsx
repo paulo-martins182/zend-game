@@ -1,14 +1,16 @@
+import type { CampHomePayload } from "@/contracts/camp/home";
 import { useUser } from "@clerk/expo";
 import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  activeQuest,
-  campPlayer,
+  campAssetMap,
+  campHomeFallback,
   campSectionIcons,
-  dailyBounties,
-  realms,
-  trophies,
+  mapDailyBounties,
+  mapRealms,
+  mapTrophies,
 } from "./camp-content";
 import { ActiveQuestCard } from "./components/active-quest-card";
 import { DailyBounties } from "./components/daily-bounties";
@@ -16,16 +18,72 @@ import { PlayerCard } from "./components/player-card";
 import { SectionHeader } from "./components/section-header";
 import { TrophyCabinet } from "./components/trophy-cabinet";
 import { UnlockableRealms } from "./components/unlockable-realms";
+import { syncUserWithDb } from "@/features/auth/utils/user-sync";
 import { appTheme } from "@/theme/tokens";
 
 export function CampScreen() {
   const { user } = useUser();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [campHome, setCampHome] = useState<CampHomePayload | null>(null);
 
-  const playerName = user?.firstName ?? user?.username ?? user?.fullName ?? "Aventureiro";
-  const playerHandle = user?.primaryEmailAddress?.emailAddress ?? "@dsforge.ai";
-  const playerAvatar = user?.imageUrl ?? campPlayer.avatar;
+  useEffect(() => {
+    if (!user?.id) {
+      return;
+    }
+
+    let isMounted = true;
+
+    void syncUserWithDb({ user })
+      .then(() =>
+        fetch("/api/camp/home", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            clerkId: user.id,
+          }),
+        }),
+      )
+      .then(async (response) => {
+        if (!response.ok) {
+          const responseText = await response.text();
+          throw new Error(
+            `[CampScreen] Failed to load home with status ${response.status}: ${responseText}`,
+          );
+        }
+
+        return (await response.json()) as CampHomePayload;
+      })
+      .then((payload) => {
+        if (isMounted) {
+          setCampHome(payload);
+        }
+      })
+      .catch((error) => {
+        console.error("[CampScreen] Failed to load camp home.", error);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.id]);
+
+  const player = campHome?.player ?? campHomeFallback.player;
+  const activeQuest = campHome
+    ? {
+        ...campHome.activeQuest,
+        rewardVisual: campAssetMap[campHome.activeQuest.rewardVisualKey],
+        visual: campAssetMap[campHome.activeQuest.visualKey],
+      }
+    : campHomeFallback.activeQuest;
+  const activeQuestEmptyStateLabel =
+    "emptyStateLabel" in activeQuest ? activeQuest.emptyStateLabel : undefined;
+  const dailyBounties = campHome ? mapDailyBounties(campHome.dailyBounties) : campHomeFallback.dailyBounties;
+  const realms = campHome ? mapRealms(campHome.realms) : campHomeFallback.realms;
+  const trophies = campHome ? mapTrophies(campHome.trophies) : campHomeFallback.trophies;
+  const playerAvatar = player.avatarUrl ?? user?.imageUrl ?? campHomeFallback.player.avatar;
 
   return (
     <View style={styles.screen}>
@@ -45,24 +103,27 @@ export function CampScreen() {
       >
         <PlayerCard
           avatar={playerAvatar}
-          handle={playerHandle}
-          level={campPlayer.level}
-          levelTitle={campPlayer.levelTitle}
-          playerName={playerName}
-          rankLabel={campPlayer.rankLabel}
-          streakDays={campPlayer.streakDays}
-          xpCurrent={campPlayer.xpCurrent}
-          xpTarget={campPlayer.xpTarget}
+          bonusXp={player.bonusXp}
+          handle={player.handle}
+          level={player.level}
+          levelTitle={player.levelTitle}
+          playerName={player.playerName}
+          rankLabel={player.rankLabel}
+          streakDays={player.streakDays}
+          xpCurrent={player.xpCurrent}
+          xpTarget={player.xpTarget}
         />
 
-        <SectionHeader
-          icon={campSectionIcons.quest}
-          subtitle="Retome a jornada principal, colete XP e destrave a proxima recompensa."
-          title="Missao Ativa"
-        />
         <ActiveQuestCard
           chapter={activeQuest.chapter}
           description={activeQuest.description}
+          emptyStateLabel={activeQuestEmptyStateLabel}
+          onCreateCourse={() => {
+            router.push("/forge-course");
+          }}
+          onExploreCourses={() => {
+            router.push("/courses");
+          }}
           onPress={() => {
             router.push("/quests");
           }}
@@ -71,15 +132,11 @@ export function CampScreen() {
           rewardLabel={activeQuest.rewardLabel}
           rewardValue={activeQuest.rewardValue}
           rewardVisual={activeQuest.rewardVisual}
+          state={activeQuest.state}
           visual={activeQuest.visual}
         />
 
-        <SectionHeader
-          icon={campSectionIcons.bounties}
-          subtitle="Tres acoes rapidas para manter a sequencia, ganhar moedas e acelerar seu nivel."
-          title="Recompensas Diarias"
-        />
-        <DailyBounties items={dailyBounties} />
+        <DailyBounties expiresAt={campHome?.dailyBountiesExpiresAt} items={dailyBounties} />
 
         <SectionHeader
           icon={campSectionIcons.realms}
