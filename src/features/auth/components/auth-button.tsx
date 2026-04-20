@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
-import { appTheme } from "@/src/theme/tokens";
+import { appTheme } from "@/theme/tokens";
 
 type AuthButtonProps = {
   disabled?: boolean;

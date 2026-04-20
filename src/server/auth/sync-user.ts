@@ -1,34 +1,23 @@
-import { eq } from "drizzle-orm";
-import { db, usersTable } from "@/src/server/db";
+import type { SyncUserPayload } from "@/contracts/auth/user-sync";
+import { db, usersTable } from "@/server/db";
 
-export type SyncUserInput = {
-  clerkId: string;
-  email: string;
-  fullName: string;
-};
-
-export async function syncUserWithDatabase(input: SyncUserInput) {
-  const existingUser = await db
-    .select({ id: usersTable.id })
-    .from(usersTable)
-    .where(eq(usersTable.clerkId, input.clerkId))
-    .limit(1);
-
-  if (existingUser.length === 0) {
-    await db.insert(usersTable).values({
+export async function syncUserWithDatabase(input: SyncUserPayload) {
+  await db
+    .insert(usersTable)
+    .values({
       clerkId: input.clerkId,
       email: input.email,
+      username: input.username,
+      firstName: input.firstName,
+      lastName: input.lastName,
       fullName: input.fullName,
-    });
-    return;
-  }
-
-  await db
-    .update(usersTable)
-    .set({
-      email: input.email,
-      fullName: input.fullName,
-      updatedAt: new Date(),
+      imageUrl: input.imageUrl,
+      phoneNumber: input.phoneNumber,
+      emailVerified: input.emailVerified,
+      phoneVerified: input.phoneVerified,
+      lastSignInAt: input.lastSignInAt ? new Date(input.lastSignInAt) : null,
     })
-    .where(eq(usersTable.clerkId, input.clerkId));
+    .onConflictDoNothing({
+      target: usersTable.clerkId,
+    });
 }

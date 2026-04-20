@@ -1,24 +1,12 @@
-import { useAuth } from "@clerk/expo";
-import { Link, useRouter } from "expo-router";
-import { useEffect } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Redirect } from "expo-router";
+import { Platform, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AuthLoadingScreen } from "./components/auth-loading-screen";
 import { ClerkAuthView } from "./components/clerk-auth-view";
-import { appTheme } from "@/src/theme/tokens";
+import { appTheme } from "@/theme/tokens";
 
 export function SignUpScreen() {
-  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
-  const router = useRouter();
-
-  useEffect(() => {
-    if (isSignedIn) {
-      router.replace("/dashboard");
-    }
-  }, [isSignedIn, router]);
-
-  if (!isLoaded) {
-    return <AuthLoadingScreen />;
+  if (Platform.OS !== "web") {
+    return <Redirect href="/sign-in" />;
   }
 
   return (
@@ -26,15 +14,6 @@ export function SignUpScreen() {
       <View style={styles.content}>
         <ClerkAuthView mode="signUp" />
       </View>
-
-      {Platform.OS !== "web" ? (
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Ja tem conta?</Text>
-          <Link href="/sign-in" style={styles.footerLink}>
-            Entrar
-          </Link>
-        </View>
-      ) : null}
     </SafeAreaView>
   );
 }
@@ -46,23 +25,5 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-  },
-  footer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: appTheme.spacing.sm,
-    paddingHorizontal: appTheme.spacing.lg,
-    paddingBottom: appTheme.spacing.lg,
-    backgroundColor: appTheme.colors.background.main,
-  },
-  footerText: {
-    color: appTheme.colors.text.secondary,
-    fontSize: 14,
-  },
-  footerLink: {
-    color: appTheme.colors.accent.skill,
-    fontSize: 14,
-    fontWeight: "800",
   },
 });

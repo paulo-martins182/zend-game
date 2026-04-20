@@ -1,59 +1,68 @@
-const userSyncEndpoint = process.env.EXPO_PUBLIC_USER_SYNC_URL;
+import { defaultUserSyncRoute, type SyncUserPayload } from "@/contracts/auth/user-sync";
+
 const syncedUserIds = new Set<string>();
-let hasWarnedMissingEndpoint = false;
 
 type SyncableUser = {
-  id: string;
-  fullName: string | null;
   firstName: string | null;
+  fullName: string | null;
+  hasVerifiedEmailAddress: boolean;
+  hasVerifiedPhoneNumber: boolean;
+  id: string;
+  imageUrl?: string | null;
+  lastName: string | null;
+  lastSignInAt?: Date | null;
   primaryEmailAddress?: {
     emailAddress?: string | null;
   } | null;
+  primaryPhoneNumber?: {
+    phoneNumber?: string | null;
+  } | null;
+  username?: string | null;
 };
 
-type UserSyncPayload = {
-  clerkId: string;
-  email: string;
-  fullName: string;
+type SyncUserParams = {
+  user: SyncableUser | null | undefined;
 };
 
-function getUserSyncPayload(user: SyncableUser): UserSyncPayload | null {
-  const email = user.primaryEmailAddress?.emailAddress;
-
-  if (!email) {
-    console.error("[syncUserWithDb] User does not have a primary email address.");
-    return null;
-  }
+function getUserSyncPayload(user: SyncableUser): SyncUserPayload {
+  const email = user.primaryEmailAddress?.emailAddress ?? null;
+  const username = user.username ?? null;
+  const firstName = user.firstName ?? null;
+  const lastName = user.lastName ?? null;
+  const phoneNumber = user.primaryPhoneNumber?.phoneNumber ?? null;
+  const computedFullName =
+    user.fullName ||
+    [firstName, lastName].filter(Boolean).join(" ").trim() ||
+    username ||
+    email ||
+    phoneNumber ||
+    user.id;
 
   return {
     clerkId: user.id,
     email,
-    fullName: user.fullName || user.firstName || "Anonymous",
+    username,
+    firstName,
+    lastName,
+    fullName: computedFullName,
+    imageUrl: user.imageUrl ?? null,
+    phoneNumber,
+    emailVerified: user.hasVerifiedEmailAddress,
+    phoneVerified: user.hasVerifiedPhoneNumber,
+    lastSignInAt: user.lastSignInAt ? user.lastSignInAt.toISOString() : null,
   };
 }
 
-export async function syncUserWithDb(user: SyncableUser | null | undefined) {
+export async function syncUserWithDb({ user }: SyncUserParams) {
   if (!user) return;
 
   const payload = getUserSyncPayload(user);
-  if (!payload) return;
-
-  if (!userSyncEndpoint) {
-    if (__DEV__ && !hasWarnedMissingEndpoint) {
-      console.info(
-        "[syncUserWithDb] EXPO_PUBLIC_USER_SYNC_URL is not configured. " +
-          "Skipping remote sync. Use a backend endpoint or a Clerk webhook to persist users.",
-      );
-      hasWarnedMissingEndpoint = true;
-    }
-    return;
-  }
 
   if (syncedUserIds.has(payload.clerkId)) {
     return;
   }
 
-  const response = await fetch(userSyncEndpoint, {
+  const response = await fetch(defaultUserSyncRoute, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

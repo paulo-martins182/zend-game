@@ -1,4 +1,4 @@
-import { appTheme } from "@/src/theme/tokens";
+import { appTheme } from "@/theme/tokens";
 import {
   Shield,
   Wand2,

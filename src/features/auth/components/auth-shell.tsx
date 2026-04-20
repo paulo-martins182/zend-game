@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { appTheme } from "@/src/theme/tokens";
+import { appTheme } from "@/theme/tokens";
 
 type AuthShellProps = {
   children: ReactNode;

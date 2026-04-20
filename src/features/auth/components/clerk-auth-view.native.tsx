@@ -1,6 +1,6 @@
 import { AuthView } from "@clerk/expo/native";
 
-type ClerkAuthMode = "signIn" | "signUp";
+type ClerkAuthMode = "signIn" | "signUp" | "signInOrUp";
 
 type ClerkAuthViewProps = {
   mode: ClerkAuthMode;

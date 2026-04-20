@@ -1,8 +1,8 @@
 import { useAuth, useUser } from "@clerk/expo";
 import { Redirect, Stack } from "expo-router";
 import { useEffect } from "react";
-import { AuthLoadingScreen } from "@/src/features/auth/components/auth-loading-screen";
-import { syncUserWithDb } from "@/src/features/auth/utils/user-sync";
+import { AuthLoadingScreen } from "@/features/auth/components/auth-loading-screen";
+import { syncUserWithDb } from "@/features/auth/utils/user-sync";
 
 export default function AppLayout() {
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
@@ -10,7 +10,9 @@ export default function AppLayout() {
 
   useEffect(() => {
     if (isSignedIn && user) {
-      void syncUserWithDb(user).catch((error) => {
+      void syncUserWithDb({
+        user,
+      }).catch((error) => {
         console.error("[AppLayout] Failed to sync signed-in user.", error);
       });
     }

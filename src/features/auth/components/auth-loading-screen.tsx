@@ -1,5 +1,5 @@
 import { ActivityIndicator, StyleSheet, View } from "react-native";
-import { appTheme } from "@/src/theme/tokens";
+import { appTheme } from "@/theme/tokens";
 
 export function AuthLoadingScreen() {
   return (

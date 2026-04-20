@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FeatureCard } from "./components/feature-card";
 import { welcomeBadge, welcomeFeatures } from "./content";
-import { appTheme } from "@/src/theme/tokens";
+import { appTheme } from "@/theme/tokens";
 
 export function WelcomeScreen() {
   const { isLoaded, isSignedIn } = useAuth();

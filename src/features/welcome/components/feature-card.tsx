@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { LucideProps } from "lucide-react-native";
 import type { ComponentType } from "react";
-import { appTheme } from "@/src/theme/tokens";
+import { appTheme } from "@/theme/tokens";
 
 type FeatureCardProps = {
   accentColor: string;

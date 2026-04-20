@@ -1,15 +1,15 @@
 import { SignIn, SignUp } from "@clerk/expo/web";
 
-type ClerkAuthMode = "signIn" | "signUp";
+type ClerkAuthMode = "signIn" | "signUp" | "signInOrUp";
 
 type ClerkAuthViewProps = {
   mode: ClerkAuthMode;
 };
 
 export function ClerkAuthView({ mode }: ClerkAuthViewProps) {
-  if (mode === "signIn") {
-    return <SignIn />;
+  if (mode === "signUp") {
+    return <SignUp />;
   }
 
-  return <SignUp />;
+  return <SignIn />;
 }

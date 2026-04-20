@@ -1,12 +1,12 @@
-import { useAuth, useUser } from "@clerk/expo";
+import { useClerk, useUser } from "@clerk/expo";
 import { Link } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { AuthButton } from "./components/auth-button";
 import { AuthShell } from "./components/auth-shell";
-import { appTheme } from "@/src/theme/tokens";
+import { appTheme } from "@/theme/tokens";
 
 export function PanelScreen() {
-  const { signOut } = useAuth();
+  const { signOut } = useClerk();
   const { user } = useUser();
 
   return (
