@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import React, { type ReactNode } from "react";
 import { StatusBar } from "expo-status-bar";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { appTheme } from "@/theme/tokens";
+import { AnimatedEntrance } from "./animated-entrance";
 
 type TabScreenShellProps = {
   children: ReactNode;
@@ -31,13 +32,21 @@ export function TabScreenShell({ children, eyebrow, subtitle, title }: TabScreen
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.heroCard}>
-          <Text style={styles.eyebrow}>{eyebrow}</Text>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
-        </View>
+        <AnimatedEntrance delay={100}>
+          <View style={styles.heroCard}>
+            <Text style={styles.eyebrow}>{eyebrow}</Text>
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.subtitle}>{subtitle}</Text>
+          </View>
+        </AnimatedEntrance>
 
-        <View style={styles.body}>{children}</View>
+        <View style={styles.body}>
+          {React.Children.map(children, (child, index) => (
+            <AnimatedEntrance delay={200 + index * 100} key={index}>
+              {child}
+            </AnimatedEntrance>
+          ))}
+        </View>
       </ScrollView>
     </View>
   );

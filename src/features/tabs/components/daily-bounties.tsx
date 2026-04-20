@@ -4,12 +4,19 @@ import { StyleSheet, Text, View } from "react-native";
 import type { DailyBounty } from "../camp-content";
 import { appTheme } from "@/theme/tokens";
 
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+
 type DailyBountiesProps = {
   expiresAt?: string | null;
+  isGenerating?: boolean;
   items: DailyBounty[];
 };
 
-function getRefreshLabel(expiresAt?: string | null) {
+function getRefreshLabel(expiresAt?: string | null, isGenerating?: boolean) {
+  if (isGenerating) {
+    return "Reforging...";
+  }
+
   if (!expiresAt) {
     return "Refreshes in 6h";
   }
@@ -27,17 +34,23 @@ function getRefreshLabel(expiresAt?: string | null) {
   return `Refreshes in ${hours}h ${minutes}m`;
 }
 
-export function DailyBounties({ expiresAt, items }: DailyBountiesProps) {
+export function DailyBounties({ expiresAt, isGenerating, items }: DailyBountiesProps) {
   return (
     <View style={styles.panel}>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>DAILY BOUNTIES</Text>
-        <Text style={styles.refreshLabel}>{getRefreshLabel(expiresAt)}</Text>
+        <Text style={styles.refreshLabel}>{getRefreshLabel(expiresAt, isGenerating)}</Text>
       </View>
 
       <View style={styles.list}>
+        {isGenerating && (
+          <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.generatingOverlay}>
+            <Text style={styles.generatingText}>Sincronizando novos desafios com a Forja...</Text>
+          </Animated.View>
+        )}
+
         {items.map((item) => (
-          <View key={item.id} style={styles.row}>
+          <View key={item.id} style={[styles.row, isGenerating && { opacity: 0.2 }]}>
             <View style={styles.leftCluster}>
               <View style={[styles.checkbox, item.completed && styles.checkboxCompleted]}>
                 {item.completed ? (
@@ -160,5 +173,23 @@ const styles = StyleSheet.create({
     color: "#fbbf24",
     fontSize: 14,
     fontWeight: "900",
+  },
+  generatingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(15, 22, 36, 0.4)",
+    borderRadius: 20,
+  },
+  generatingText: {
+    color: "#fbbf24",
+    fontSize: 13,
+    fontWeight: "800",
+    textAlign: "center",
+    letterSpacing: 0.5,
+    textShadowColor: "rgba(0, 0, 0, 0.5)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
 });

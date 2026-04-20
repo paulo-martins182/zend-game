@@ -21,11 +21,15 @@ import { UnlockableRealms } from "./components/unlockable-realms";
 import { syncUserWithDb } from "@/features/auth/utils/user-sync";
 import { appTheme } from "@/theme/tokens";
 
+import { AnimatedEntrance } from "./components/animated-entrance";
+import { LoadingCard } from "./components/loading-card";
+
 export function CampScreen() {
   const { user } = useUser();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [campHome, setCampHome] = useState<CampHomePayload | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
     if (!user?.id) {
@@ -34,42 +38,57 @@ export function CampScreen() {
 
     let isMounted = true;
 
-    void syncUserWithDb({ user })
-      .then(() =>
-        fetch("/api/camp/home", {
+    const loadHome = async () => {
+      try {
+        await syncUserWithDb({ user });
+        const response = await fetch("/api/camp/home", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            clerkId: user.id,
-          }),
-        }),
-      )
-      .then(async (response) => {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clerkId: user.id }),
+        });
+
         if (!response.ok) {
-          const responseText = await response.text();
-          throw new Error(
-            `[CampScreen] Failed to load home with status ${response.status}: ${responseText}`,
-          );
+          throw new Error(`Failed to load home: ${await response.text()}`);
         }
 
-        return (await response.json()) as CampHomePayload;
-      })
-      .then((payload) => {
-        if (isMounted) {
-          setCampHome(payload);
+        const payload = (await response.json()) as CampHomePayload;
+        if (!isMounted) return;
+
+        setCampHome(payload);
+
+        if (payload.isGeneratingBounties) {
+          setIsGenerating(true);
+          // Trigger background generation
+          fetch("/api/camp/generate-bounties", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ clerkId: user.id }),
+          })
+            .then((res) => res.json())
+            .then((newPayload) => {
+              if (isMounted) {
+                setCampHome(newPayload);
+                setIsGenerating(false);
+              }
+            })
+            .catch((err) => {
+              console.error("[CampScreen] Background generation failed", err);
+              if (isMounted) setIsGenerating(false);
+            });
         }
-      })
-      .catch((error) => {
+      } catch (error) {
         console.error("[CampScreen] Failed to load camp home.", error);
-      });
+      }
+    };
+
+    void loadHome();
 
     return () => {
       isMounted = false;
     };
   }, [user?.id]);
 
+  const isLoading = !campHome;
   const player = campHome?.player ?? campHomeFallback.player;
   const activeQuest = campHome
     ? {
@@ -80,7 +99,9 @@ export function CampScreen() {
     : campHomeFallback.activeQuest;
   const activeQuestEmptyStateLabel =
     "emptyStateLabel" in activeQuest ? activeQuest.emptyStateLabel : undefined;
-  const dailyBounties = campHome ? mapDailyBounties(campHome.dailyBounties) : campHomeFallback.dailyBounties;
+  const dailyBounties = campHome
+    ? mapDailyBounties(campHome.dailyBounties)
+    : campHomeFallback.dailyBounties;
   const realms = campHome ? mapRealms(campHome.realms) : campHomeFallback.realms;
   const trophies = campHome ? mapTrophies(campHome.trophies) : campHomeFallback.trophies;
   const playerAvatar = player.avatarUrl ?? user?.imageUrl ?? campHomeFallback.player.avatar;
@@ -101,56 +122,80 @@ export function CampScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <PlayerCard
-          avatar={playerAvatar}
-          bonusXp={player.bonusXp}
-          handle={player.handle}
-          level={player.level}
-          levelTitle={player.levelTitle}
-          playerName={player.playerName}
-          rankLabel={player.rankLabel}
-          streakDays={player.streakDays}
-          xpCurrent={player.xpCurrent}
-          xpTarget={player.xpTarget}
-        />
+        {isLoading ? (
+          <>
+            <LoadingCard height={110} />
+            <LoadingCard height={200} />
+            <LoadingCard height={180} />
+          </>
+        ) : (
+          <>
+            <AnimatedEntrance delay={100}>
+              <PlayerCard
+                avatar={playerAvatar}
+                bonusXp={player.bonusXp}
+                handle={player.handle}
+                level={player.level}
+                levelTitle={player.levelTitle}
+                playerName={player.playerName}
+                rankLabel={player.rankLabel}
+                streakDays={player.streakDays}
+                xpCurrent={player.xpCurrent}
+                xpTarget={player.xpTarget}
+              />
+            </AnimatedEntrance>
 
-        <ActiveQuestCard
-          chapter={activeQuest.chapter}
-          description={activeQuest.description}
-          emptyStateLabel={activeQuestEmptyStateLabel}
-          onCreateCourse={() => {
-            router.push("/forge-course");
-          }}
-          onExploreCourses={() => {
-            router.push("/courses");
-          }}
-          onPress={() => {
-            router.push("/quests");
-          }}
-          progress={activeQuest.progress}
-          questTitle={activeQuest.questTitle}
-          rewardLabel={activeQuest.rewardLabel}
-          rewardValue={activeQuest.rewardValue}
-          rewardVisual={activeQuest.rewardVisual}
-          state={activeQuest.state}
-          visual={activeQuest.visual}
-        />
+            <AnimatedEntrance delay={200}>
+              <ActiveQuestCard
+                chapter={activeQuest.chapter}
+                description={activeQuest.description}
+                emptyStateLabel={activeQuestEmptyStateLabel}
+                onCreateCourse={() => {
+                  router.push("/forge-course");
+                }}
+                onExploreCourses={() => {
+                  router.push("/courses");
+                }}
+                onPress={() => {
+                  router.push("/quests");
+                }}
+                progress={activeQuest.progress}
+                questTitle={activeQuest.questTitle}
+                rewardLabel={activeQuest.rewardLabel}
+                rewardValue={activeQuest.rewardValue}
+                rewardVisual={activeQuest.rewardVisual}
+                state={activeQuest.state}
+                visual={activeQuest.visual}
+              />
+            </AnimatedEntrance>
 
-        <DailyBounties expiresAt={campHome?.dailyBountiesExpiresAt} items={dailyBounties} />
+            <AnimatedEntrance delay={300}>
+              <DailyBounties
+                expiresAt={campHome?.dailyBountiesExpiresAt}
+                isGenerating={isGenerating}
+                items={dailyBounties}
+              />
+            </AnimatedEntrance>
 
-        <SectionHeader
-          icon={campSectionIcons.realms}
-          subtitle="Explore os proximos mundos de aprendizado, desbloqueie trilhas e escolha o proximo desafio."
-          title="Reinos Desbloqueaveis"
-        />
-        <UnlockableRealms items={realms} />
+            <AnimatedEntrance delay={400}>
+              <SectionHeader
+                icon={campSectionIcons.realms}
+                subtitle="Explore os proximos mundos de aprendizado, desbloqueie trilhas e escolha o proximo desafio."
+                title="Reinos Desbloqueaveis"
+              />
+              <UnlockableRealms items={realms} />
+            </AnimatedEntrance>
 
-        <SectionHeader
-          icon={campSectionIcons.trophies}
-          subtitle="Seus emblemas mais recentes ficam aqui para reforcar progresso, ritmo e precisao."
-          title="Gabinete de Trofeus"
-        />
-        <TrophyCabinet items={trophies} />
+            <AnimatedEntrance delay={500}>
+              <SectionHeader
+                icon={campSectionIcons.trophies}
+                subtitle="Seus emblemas mais recentes ficam aqui para reforcar progresso, ritmo e precisao."
+                title="Gabinete de Trofeus"
+              />
+              <TrophyCabinet items={trophies} />
+            </AnimatedEntrance>
+          </>
+        )}
       </ScrollView>
     </View>
   );

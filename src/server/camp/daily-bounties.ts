@@ -123,21 +123,21 @@ function getFallbackDrafts(context: UserCourseContext, windowKey: string): Bount
       rewardValue: 50,
       targetValue: 1,
       taskType: "create_course",
-      title: `Forge seu primeiro curso ${seed}`,
+      title: "Forge sua primeira trilha de aprendizado",
     },
     {
       rewardKind: "xp",
       rewardValue: 30,
       targetValue: 1,
       taskType: "enroll_course",
-      title: "Explore a biblioteca e entre em 1 curso",
+      title: "Explore os Reinos e entre em 1 curso",
     },
     {
       rewardKind: "coins",
       rewardValue: 20,
       targetValue: 2,
       taskType: "create_course",
-      title: "Planeje a segunda campanha da forja",
+      title: "Planeje sua segunda campanha na Forja",
     },
   ];
 }

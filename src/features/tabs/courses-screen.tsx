@@ -30,33 +30,41 @@ const courseCards = [
   },
 ] as const;
 
+import { AnimatedEntrance } from "./components/animated-entrance";
+
 export function CoursesScreen() {
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.eyebrow}>COURSES</Text>
-      <Text style={styles.title}>Explore cursos</Text>
-      <Text style={styles.subtitle}>
-        Escolha uma nova jornada para iniciar sua progressao e preencher a quest atual.
-      </Text>
+      <AnimatedEntrance delay={100}>
+        <Text style={styles.eyebrow}>COURSES</Text>
+        <Text style={styles.title}>Explore cursos</Text>
+        <Text style={styles.subtitle}>
+          Escolha uma nova jornada para iniciar sua progressao e preencher a quest atual.
+        </Text>
+      </AnimatedEntrance>
 
       <View style={styles.list}>
-        {courseCards.map((course) => (
-          <View key={course.id} style={styles.card}>
-            <Image contentFit="contain" source={course.visual} style={styles.visual} />
-            <View style={styles.cardCopy}>
-              <Text style={styles.cardTitle}>{course.title}</Text>
-              <Text style={styles.cardSubtitle}>{course.subtitle}</Text>
-              <Text style={styles.cardMeta}>
-                {course.chapters} • {course.reward}
-              </Text>
+        {courseCards.map((course, index) => (
+          <AnimatedEntrance delay={200 + index * 100} key={course.id}>
+            <View style={styles.card}>
+              <Image contentFit="contain" source={course.visual} style={styles.visual} />
+              <View style={styles.cardCopy}>
+                <Text style={styles.cardTitle}>{course.title}</Text>
+                <Text style={styles.cardSubtitle}>{course.subtitle}</Text>
+                <Text style={styles.cardMeta}>
+                  {course.chapters} • {course.reward}
+                </Text>
+              </View>
             </View>
-          </View>
+          </AnimatedEntrance>
         ))}
       </View>
 
-      <Pressable onPress={() => router.push("/forge-course")} style={styles.primaryButton}>
-        <Text style={styles.primaryButtonText}>Forge new course</Text>
-      </Pressable>
+      <AnimatedEntrance delay={600}>
+        <Pressable onPress={() => router.push("/forge-course")} style={styles.primaryButton}>
+          <Text style={styles.primaryButtonText}>Forge new course</Text>
+        </Pressable>
+      </AnimatedEntrance>
     </ScrollView>
   );
 }

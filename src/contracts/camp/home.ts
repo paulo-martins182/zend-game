@@ -82,6 +82,7 @@ export type CampHomePayload = {
   activeQuest: ActiveQuestPayload;
   dailyBounties: DailyBountyPayload[];
   dailyBountiesExpiresAt: string | null;
+  isGeneratingBounties?: boolean;
   player: CampPlayerPayload;
   realms: RealmPayload[];
   trophies: TrophyPayload[];

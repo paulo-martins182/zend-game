@@ -203,23 +203,12 @@ export async function getCampHomeByClerkId(clerkId: string): Promise<CampHomePay
   const shouldRegenerate =
     !dailyBountiesExpiresAt || dailyBountiesExpiresAt.getTime() <= now.getTime();
 
+  let isGeneratingBounties = false;
+
   if (shouldRegenerate) {
-    const generated = await getDailyBountiesForWindow(courseContext, dailyBounties, previousTitles);
-    dailyBounties = generated.items;
-    dailyBountiesExpiresAt = generated.expiresAt;
-
-    const updated = await db
-      .update(userCampProfilesTable)
-      .set({
-        dailyBounties,
-        dailyBountiesExpiresAt: generated.expiresAt,
-        dailyBountiesGeneratedAt: generated.generatedAt,
-        updatedAt: new Date(),
-      })
-      .where(eq(userCampProfilesTable.id, campProfile.id))
-      .returning();
-
-    campProfile.dailyBounties = updated[0]?.dailyBounties ?? dailyBounties;
+    isGeneratingBounties = true;
+    // We return existing (expired) bounties as placeholders while the new ones are generated "behind the scenes"
+    // by a follow-up request from the frontend.
   } else {
     const refreshedBounties = dailyBounties.map((item) => ({
       ...item,
@@ -275,6 +264,7 @@ export async function getCampHomeByClerkId(clerkId: string): Promise<CampHomePay
     activeQuest,
     dailyBounties,
     dailyBountiesExpiresAt: dailyBountiesExpiresAt ? dailyBountiesExpiresAt.toISOString() : null,
+    isGeneratingBounties,
     player: {
       avatarUrl: user.imageUrl ?? null,
       bonusXp: campProfile.bonusXp,
@@ -290,4 +280,25 @@ export async function getCampHomeByClerkId(clerkId: string): Promise<CampHomePay
     realms: campProfile.realms,
     trophies: campProfile.trophies,
   };
+}
+
+export async function generateDailyBountiesByClerkId(clerkId: string): Promise<CampHomePayload> {
+  const { campProfile, user } = await ensureCampProfile(clerkId);
+  const courseContext = await getUserCourseContext(user.id);
+  const previousTitles = campProfile.dailyBounties.map((item) => item.title);
+
+  const dailyBounties = normalizePersistedBounties(campProfile.dailyBounties);
+  const generated = await getDailyBountiesForWindow(courseContext, dailyBounties, previousTitles);
+
+  await db
+    .update(userCampProfilesTable)
+    .set({
+      dailyBounties: generated.items,
+      dailyBountiesExpiresAt: generated.expiresAt,
+      dailyBountiesGeneratedAt: generated.generatedAt,
+      updatedAt: new Date(),
+    })
+    .where(eq(userCampProfilesTable.id, campProfile.id));
+
+  return getCampHomeByClerkId(clerkId);
 }

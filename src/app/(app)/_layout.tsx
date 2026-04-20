@@ -34,6 +34,7 @@ export default function AppLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: "fade",
         tabBarActiveTintColor: appTheme.colors.accent.skill,
         tabBarInactiveTintColor: appTheme.colors.text.muted,
         tabBarLabelStyle: {
